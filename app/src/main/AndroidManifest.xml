@@ -2,7 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-        TODO (Teil A): Rechte eintragen, die die App zur Laufzeit anfragt.
         Denkt daran: Ein Recht, das hier fehlt, kann zur Laufzeit nicht angefragt werden.
         Es erscheint dann kein Dialog, der Callback meldet sofort "abgelehnt".
     -->
@@ -12,7 +11,6 @@
 
 
     <!--
-        TODO (Teil A/B): Die App soll auch auf Geräten ohne Kamera, GPS oder Gyroskop
         installierbar sein. Welche <uses-feature>-Einträge braucht es dafür?
     -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />

@@ -25,9 +25,14 @@ data class ChallengeConfig(
          * (weniger als 3 Zeichen oder nicht nur Ziffern). Darf nie abstürzen.
          */
         fun fromMatrikel(matrikel: String): ChallengeConfig? {
-            // TODO (Teil B): Werte aus den letzten drei Ziffern berechnen (Formeln siehe oben bzw. README).
-            //  Ungültige Eingaben liefern null. Die Unit-Tests in BalanceLogicTest prüfen das.
-            return null
+            if (matrikel.length < 3 || !matrikel.all { it.isDigit() }){
+                return null
+            }
+            val holdSeconds = 3 + (matrikel[matrikel.length-1].digitToInt() % 4)
+            val targetRadiusDp = (40 + (matrikel[matrikel.length-2].digitToInt() * 5)).toFloat()
+            val windLevel = 1 + (matrikel[matrikel.length-3].digitToInt() % 3)
+
+            return ChallengeConfig(holdSeconds = holdSeconds, targetRadiusDp = targetRadiusDp, windLevel = windLevel)
         }
     }
 }

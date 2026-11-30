@@ -2,9 +2,11 @@ package de.hhn.umgebungsscanner.challenge
 
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 import kotlin.random.Random
 
+private const val FRICTION = 1.5f
 /** Zustände der Balance-Challenge. */
 sealed interface BalanceState {
     data object Playing : BalanceState
@@ -49,6 +51,7 @@ class BalanceLogic(
     private var holdTime = 0f
     private var elapsed = 0f
     private var won = false
+    private var windTimer = 0f
 
     init {
         reset()
@@ -65,6 +68,7 @@ class BalanceLogic(
         holdTime = 0f
         elapsed = 0f
         won = false
+        windTimer = wind.minIntervalSeconds + random.nextFloat() * (wind.maxIntervalSeconds - wind.minIntervalSeconds)
     }
 
     /**
@@ -75,8 +79,8 @@ class BalanceLogic(
      * @param dt Zeit seit der letzten Messung in Sekunden (aus SensorEvent.timestamp)
      */
     fun onRotation(omegaX: Float, omegaY: Float, dt: Float) {
-        // TODO (Teil B): Drehung in Geschwindigkeit umrechnen (v += ω · k).
-        //  Welche Achse bewegt den Punkt in welche Richtung? Vorzeichen im Emulator ausprobieren.
+        vx += omegaY * dt * sensitivity
+        vy += omegaX * dt * sensitivity
     }
 
     /**
@@ -85,20 +89,49 @@ class BalanceLogic(
      * @param dtSeconds Zeit seit dem letzten Frame in Sekunden
      */
     fun step(dtSeconds: Float): BalanceSnapshot {
-        // TODO (Teil B), Schritt für Schritt:
-        //  1. Wind: in zufälligen Abständen ein Stoß in zufällige Richtung (Stärke und Abstand: siehe [wind])
-        //  2. Reibung, damit der Punkt nicht ewig weiterrollt
-        //  3. Position: p += v · dt
-        //  4. Am Rand der Spielfläche hängen bleiben: Der Punkt darf die Fläche nie verlassen
-        //  5. Im Kreis? Dann läuft holdTime hoch, sonst beginnt sie bei 0
-        //  6. Haltezeit erreicht? Dann ist das Spiel gewonnen
+
+        if (won){
+            return snapshot()
+        }
+
+        elapsed += dtSeconds
+        if (windTimer <= 0){
+            val angle = random.nextFloat() * 2f * PI.toFloat() // bestimmt die zufällige Richtung, innerhalb des Kreises, in der der Windstoß geht
+            vx += cos(angle) * wind.impulseDpPerSecond  // Bestimmt die jeweilige Richtung und Stärke für x
+            vy += sin(angle) * wind.impulseDpPerSecond  // Bestimmt die jewilige Richtung druch sin, und Stärke für y
+            windTimer = wind.minIntervalSeconds + random.nextFloat() * (wind.maxIntervalSeconds - wind.minIntervalSeconds)
+        }
+        windTimer -= dtSeconds
+
+        vx *= 1f - FRICTION * dtSeconds
+        vy *= 1f - FRICTION * dtSeconds
+
+        x += vx * dtSeconds
+        y += vy * dtSeconds
+
+        val maxAbstand = arenaRadiusDp - ballRadiusDp
+        val abstand = hypot(x, y)
+
+        if (abstand > maxAbstand){
+            x = x / abstand * maxAbstand
+            y = y / abstand * maxAbstand
+            vx = 0f
+            vy = 0f
+
+        }
+        holdTime = if (isInside()) holdTime + dtSeconds else 0f
+
+        if (holdTime >= config.holdSeconds) won = true
+
         return snapshot()
     }
+
+    private fun isInside(): Boolean = hypot(x, y) < config.targetRadiusDp
 
     fun snapshot() = BalanceSnapshot(
         x = x,
         y = y,
-        inside = false, // TODO (Teil B): liegt der Punkt im Zielkreis?
+        inside = isInside(),
         holdTime = holdTime,
         elapsed = elapsed,
         won = won,
