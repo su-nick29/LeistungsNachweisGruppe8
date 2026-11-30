@@ -56,14 +56,14 @@ Matrikelnummer in der oberen Leiste** zu sehen sind. Tragt in der Tabelle ein, w
 
 | Fall | So ausgelöst (ausfüllen) | Screenshot |
 |---|---|---|
-| Standortrecht verweigert | | |
-| Standortrecht dauerhaft verweigert | | |
-| GPS aus | | |
-| Kein Standort (Timeout) | | |
-| Kamerarecht verweigert | | |
-| Kamerarecht dauerhaft verweigert | | |
-| Kamera abgebrochen | | |
-| Kein Gyroskop (Teil B) | | |
+| Standortrecht verweigert | Auf „Standort“ getippt und im Systemdialog „Nicht zulassen“ gewählt | [first-screenshot.png](screenshots/first-screenshot.png) |
+| Standortrecht dauerhaft verweigert | In der Meldung „Erneut fragen“ getippt und ein zweites Mal „Nicht zulassen“ gewählt | [second-screenshot.png](screenshots/second-screenshot.png) |
+| GPS aus | Standortrecht in den App-Einstellungen erlaubt, in den Systemeinstellungen „Standort verwenden“ ausgeschaltet, dann auf „Standort“ getippt | [fourth-screenshot.png](screenshots/fourth-screenshot.png) |
+| Kein Standort (Timeout) | Standort wieder eingeschaltet, Cold Boot des Emulators; da der Emulator eine Standardposition liefert, GPS- und Netzwerk-Provider per `adb shell cmd location providers add-test-provider` durch Test-Provider ohne Position ersetzt, ca. 2 Minuten gewartet, dann auf „Standort“ getippt | [fifth-screenshot.png](screenshots/fifth-screenshot.png) |
+| Kamerarecht verweigert | Auf „Kamera“ getippt und im Systemdialog „Nicht zulassen“ gewählt | [sixth-screenshot.png](screenshots/sixth-screenshot.png) |
+| Kamerarecht dauerhaft verweigert | In der Meldung „Erneut fragen“ getippt und ein zweites Mal „Nicht zulassen“ gewählt | [seventh-screenshot.png](screenshots/seventh-screenshot.png) |
+| Kamera abgebrochen | Kamerarecht in den App-Einstellungen erlaubt, ein Foto aufgenommen, dann erneut „Kamera“ geöffnet und mit Zurück ohne Foto verlassen (das vorhandene Foto bleibt erhalten) | [ninth-screenshot-a.png](screenshots/ninth-screenshot-a.png), [ninth-screenshot-b.png](screenshots/ninth-screenshot-b.png) |
+| Kein Gyroskop (Teil B) | In den Einstellungen (Zahnrad) „Debug: Sensor fehlt“ eingeschaltet, dann „Sensor Challenge“ geöffnet | [tenth-screenshot.png](screenshots/tenth-screenshot.png) |
 
 Tipps: Ein Recht lässt sich mit `adb shell pm revoke <applicationId> <recht>` wieder entziehen.
 „Kein Standort“ bekommt ihr z. B. mit einem Cold Boot des Emulators ohne gesetzte Position.
@@ -151,6 +151,8 @@ Beispiel 214857: Haltezeit 6 s, Radius 65 dp, Windstufe 3.
 (Die Werte stehen auch in `WindSettings` in `ChallengeConfig.kt`.)
 
 Für die Abgabe: ein Screenshot der Balance-Challenge mit der Meldung „Geschafft!“ und eurer Matrikelnummer.
+
+Screenshot „Geschafft!“: [eleventh-screenshot.png](screenshots/eleventh-screenshot.png)
 
 ### Testen im Emulator
 
